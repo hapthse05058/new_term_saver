@@ -95,7 +95,6 @@
         : "";
       console.log("Đang gọi saveVocab...");
       saveVocab(text);
-      removeTooltip();
     }
     // removeTooltip();
   });
@@ -105,10 +104,18 @@
     tooltip.id = "vs-save-tooltip";
     tooltip.innerHTML = `<span class="vs-tt-icon">📌</span> Lưu "${text.slice(0, 40)}${text.length > 40 ? "…" : ""}"?`;
 
-    const top = rect.bottom + window.scrollY + 8;
-    const left = Math.min(rect.left + window.scrollX, window.innerWidth - 300);
+    // Position tooltip above the selected text
+    let top = rect.top + window.scrollY - 35; // 35px above the text
+    let left = rect.left + window.scrollX + (rect.width - 300) / 2; // Center horizontally
+    
+    // Ensure tooltip doesn't go off-screen
+    left = Math.max(8, Math.min(left, window.innerWidth - 320));
+    if (top < 50) {
+      top = rect.bottom + window.scrollY + 8; // Show below if not enough space above
+    }
+    
     tooltip.style.top = top + "px";
-    tooltip.style.left = Math.max(8, left) + "px";
+    tooltip.style.left = left + "px";
     document.body.appendChild(tooltip);
   }
 
@@ -125,6 +132,15 @@
     showToast(
       `✅ Đã lưu: "${text.slice(0, 30)}${text.length > 30 ? "…" : ""}"`,
     );
+    removeTooltip();
+  }
+
+  /* ─── Reminder Cycle Management ─── */
+  async function setChuKyNhacLai(minutes) {
+    await sendBg("UPDATE_SETTINGS", {
+      settings: { ...currentSettings, intervalMinutes: minutes }
+    });
+    showToast(`⏱️ Chu kỳ nhắc lại được đặt thành ${formatMinutes(minutes)}`);
   }
 
   /* ─── Reminder UI ─── */

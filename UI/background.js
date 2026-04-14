@@ -94,6 +94,16 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
 
+  if (msg.type === "ENABLE_VOCAB") {
+    chrome.storage.local.get(["vocabs"], (res) => {
+      const vocabs = (res.vocabs || []).map(v =>
+        v.id === msg.id ? { ...v, dismissed: false } : v
+      );
+      chrome.storage.local.set({ vocabs }, () => sendResponse({ ok: true }));
+    });
+    return true;
+  }
+
   if (msg.type === "GET_VOCABS") {
     chrome.storage.local.get(["vocabs"], (res) => {
       sendResponse(res.vocabs || []);

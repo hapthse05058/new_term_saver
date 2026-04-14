@@ -67,15 +67,28 @@ function renderList() {
         <div class="vocab-text">${escHtml(v.text)}</div>
         <div class="vocab-date">${formatDate(v.savedAt)}${v.dismissed ? " · 🚫 Đã dừng" : ""}</div>
       </div>
-      <button class="vocab-del" data-id="${v.id}" title="Xóa">🗑</button>
+      <div style="display: flex; gap: 6px;">
+        ${v.dismissed ? `<button class="vocab-enable" data-id="${v.id}" title="Bật lại">🔄</button>` : ""}
+        <button class="vocab-del" data-id="${v.id}" title="Xóa">🗑</button>
+      </div>
     </div>
   `).join("");
+
+  list.querySelectorAll(".vocab-enable").forEach(btn => {
+    btn.onclick = async () => {
+      const id = parseInt(btn.dataset.id);
+      await sendBg("ENABLE_VOCAB", { id });
+      allVocabs = allVocabs.map(v => v.id === id ? { ...v, dismissed: false } : v);
+      renderList();
+      renderSettings();
+    };
+  });
 
   list.querySelectorAll(".vocab-del").forEach(btn => {
     btn.onclick = async () => {
       const id = parseInt(btn.dataset.id);
       await sendBg("DISMISS_VOCAB", { id });
-      allVocabs = allVocabs.map(v => v.id === id ? { ...v, dismissed: true } : v);
+      allVocabs = allVocabs.filter(v => v.id !== id);
       renderList();
       renderSettings();
     };
@@ -141,6 +154,40 @@ document.getElementById("toggle-pause").onclick = async () => {
   if (!settings.paused) sendBg("RESCHEDULE", {});
   renderSettings();
 };
+
+// ── Interval setting click ──
+const intervalRow = document.querySelector('[id="tab-settings"] .setting-row:nth-child(2)');
+if (intervalRow) {
+  intervalRow.style.cursor = 'pointer';
+  intervalRow.onclick = async () => {
+    // Open a dialog to change interval
+    const presets = [
+      { label: "5 phút", min: 5 },
+      { label: "10 phút", min: 10 },
+      { label: "15 phút", min: 15 },
+      { label: "20 phút", min: 20 },
+      { label: "30 phút", min: 30 },
+      { label: "45 phút", min: 45 },
+      { label: "1 giờ", min: 60 },
+      { label: "2 giờ", min: 120 },
+      { label: "3 giờ", min: 180 },
+    ];
+    
+    let result = prompt(
+      "Nhập chu kỳ nhắc lại (phút):\n" + presets.map(p => `${p.label} (${p.min})`).join("\n") + "\nHoặc nhập số phút tùy chỉnh:",
+      settings.intervalMinutes.toString()
+    );
+    
+    if (result && !isNaN(result)) {
+      const minutes = parseInt(result);
+      if (minutes > 0 && minutes <= 1440) {
+        settings.intervalMinutes = minutes;
+        await sendBg("UPDATE_SETTINGS", { settings });
+        renderSettings();
+      }
+    }
+  };
+}
 
 // ── Clear all ──
 document.getElementById("clear-all-btn").onclick = async () => {

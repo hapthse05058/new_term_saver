@@ -155,6 +155,23 @@
     letter-spacing: 0.03em;
   }
 
+  .vocab-enable {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    border: none;
+    background: rgba(128,255,144,0.1);
+    color: var(--success);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    transition: background 0.15s;
+  }
+  .vocab-enable:hover { background: rgba(128,255,144,0.25); }
+
   .vocab-del {
     width: 24px;
     height: 24px;
@@ -316,7 +333,7 @@
   </div>
 
   <div class="filter-row">
-    <button class="filter-chip active" data-filter="all">Tất cả</button>
+    <!-- <button class="filter-chip active" data-filter="all">Tất cả</button> -->
     <button class="filter-chip" data-filter="active">Đang nhắc</button>
     <button class="filter-chip" data-filter="dismissed">Đã dừng</button>
   </div>
