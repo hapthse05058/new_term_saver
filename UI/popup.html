@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>VocabSaver</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0f0f23;
+    --surface: rgba(255,255,255,0.04);
+    --surface-hover: rgba(255,255,255,0.08);
+    --border: rgba(255,255,255,0.07);
+    --accent: #a8b4ff;
+    --accent-dim: rgba(168,180,255,0.15);
+    --text: #e0e0ff;
+    --text-dim: rgba(224,224,255,0.45);
+    --danger: #ff8080;
+    --success: #80ff90;
+  }
+
+  body {
+    width: 340px;
+    min-height: 480px;
+    background: var(--bg);
+    font-family: 'Outfit', sans-serif;
+    color: var(--text);
+    overflow: hidden;
+  }
+
+  /* ── Header ── */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 18px 12px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+  }
+
+  .header-left { display: flex; align-items: center; gap: 10px; }
+  .logo { font-size: 22px; }
+  .app-name { font-size: 16px; font-weight: 700; letter-spacing: 0.03em; }
+  .app-sub { font-size: 10px; color: var(--text-dim); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 1px; }
+
+  .count-badge {
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: var(--accent-dim);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    border: 1px solid rgba(168,180,255,0.2);
+  }
+
+  /* ── Tabs ── */
+  .tabs {
+    display: flex;
+    padding: 10px 14px 0;
+    gap: 4px;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 8px;
+    border-radius: 8px 8px 0 0;
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    font-family: 'Outfit', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: color 0.15s, background 0.15s;
+    border-bottom: 2px solid transparent;
+  }
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    background: var(--accent-dim);
+  }
+
+  /* ── Content ── */
+  .tab-content { display: none; padding: 14px; }
+  .tab-content.active { display: block; }
+
+  /* ── Search ── */
+  .search-wrap {
+    position: relative;
+    margin-bottom: 12px;
+  }
+  .search-icon {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+    opacity: 0.4;
+  }
+  .search-input {
+    width: 100%;
+    padding: 9px 12px 9px 32px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-input:focus { border-color: rgba(168,180,255,0.4); }
+  .search-input::placeholder { color: var(--text-dim); }
+
+  /* ── Vocab List ── */
+  .vocab-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 300px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .vocab-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    transition: background 0.15s;
+  }
+  .vocab-item:hover { background: var(--surface-hover); }
+  .vocab-item.dismissed { opacity: 0.35; }
+
+  .vocab-text {
+    flex: 1;
+    font-size: 13px;
+    line-height: 1.5;
+    word-break: break-word;
+  }
+
+  .vocab-date {
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-top: 3px;
+    letter-spacing: 0.03em;
+  }
+
+  .vocab-del {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    border: none;
+    background: rgba(255,80,80,0.1);
+    color: var(--danger);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    transition: background 0.15s;
+  }
+  .vocab-del:hover { background: rgba(255,80,80,0.25); }
+
+  .empty-state {
+    text-align: center;
+    padding: 32px 16px;
+    color: var(--text-dim);
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .empty-icon { font-size: 36px; display: block; margin-bottom: 10px; }
+
+  /* ── Filter chips ── */
+  .filter-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .filter-chip {
+    padding: 5px 12px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-dim);
+    font-family: 'Outfit', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: all 0.15s;
+  }
+  .filter-chip.active {
+    background: var(--accent-dim);
+    border-color: rgba(168,180,255,0.3);
+    color: var(--accent);
+  }
+
+  /* ── Settings Tab ── */
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .setting-row:last-child { border-bottom: none; }
+  .setting-label { font-size: 13.5px; font-weight: 500; }
+  .setting-sub { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+  .toggle {
+    width: 42px;
+    height: 24px;
+    border-radius: 99px;
+    border: none;
+    background: rgba(255,255,255,0.1);
+    cursor: pointer;
+    position: relative;
+    transition: background 0.2s;
+  }
+  .toggle.on { background: rgba(168,180,255,0.4); }
+  .toggle::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: white;
+    transition: left 0.2s;
+  }
+  .toggle.on::after { left: 21px; }
+
+  /* ── Clear All btn ── */
+  .clear-btn {
+    width: 100%;
+    margin-top: 12px;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,80,80,0.2);
+    background: rgba(255,80,80,0.08);
+    color: var(--danger);
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .clear-btn:hover { background: rgba(255,80,80,0.18); }
+
+  /* ── Status bar ── */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 18px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text-dim);
+    background: rgba(255,255,255,0.01);
+  }
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--success);
+    animation: pulse 2s infinite;
+  }
+  .status-dot.paused { background: var(--danger); animation: none; }
+
+  @keyframes pulse {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <span class="logo">📚</span>
+    <div>
+      <div class="app-name">VocabSaver</div>
+      <div class="app-sub">Lưu & Nhắc Từ Vựng</div>
+    </div>
+  </div>
+  <span class="count-badge" id="total-badge">0 từ</span>
+</div>
+
+<div class="tabs">
+  <button class="tab active" data-tab="list">📋 Từ vựng</button>
+  <button class="tab" data-tab="settings">⚙️ Cài đặt</button>
+</div>
+
+<!-- List Tab -->
+<div class="tab-content active" id="tab-list">
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input class="search-input" id="search-input" type="text" placeholder="Tìm kiếm từ vựng...">
+  </div>
+
+  <div class="filter-row">
+    <button class="filter-chip active" data-filter="all">Tất cả</button>
+    <button class="filter-chip" data-filter="active">Đang nhắc</button>
+    <button class="filter-chip" data-filter="dismissed">Đã dừng</button>
+  </div>
+
+  <div class="vocab-list" id="vocab-list">
+    <div class="empty-state"><span class="empty-icon">📭</span>Chưa có từ vựng nào.<br>Bôi đen văn bản trên trang web để lưu!</div>
+  </div>
+</div>
+
+<!-- Settings Tab -->
+<div class="tab-content" id="tab-settings">
+  <div class="setting-row">
+    <div>
+      <div class="setting-label">Trạng thái nhắc nhở</div>
+      <div class="setting-sub" id="setting-status-text">Đang hoạt động</div>
+    </div>
+    <button class="toggle on" id="toggle-pause"></button>
+  </div>
+  <div class="setting-row">
+    <div>
+      <div class="setting-label">Chu kỳ nhắc lại</div>
+      <div class="setting-sub" id="interval-display">Mỗi 30 phút</div>
+    </div>
+  </div>
+  <div class="setting-row">
+    <div>
+      <div class="setting-label">Màu nền popup</div>
+      <div class="setting-sub" id="bg-color-display">#1a1a2e</div>
+    </div>
+  </div>
+  <div class="setting-row">
+    <div>
+      <div class="setting-label">Màu chữ popup</div>
+      <div class="setting-sub" id="text-color-display">#e0e0ff</div>
+    </div>
+  </div>
+  <div class="setting-row">
+    <div>
+      <div class="setting-label">Tổng từ đã lưu</div>
+    </div>
+    <span id="stat-total" style="font-size:20px;font-weight:700;color:var(--accent)">0</span>
+  </div>
+  <div class="setting-row">
+    <div>
+      <div class="setting-label">Đang được nhắc</div>
+    </div>
+    <span id="stat-active" style="font-size:20px;font-weight:700;color:var(--success)">0</span>
+  </div>
+  <button class="clear-btn" id="clear-all-btn">🗑️ Xóa tất cả từ vựng</button>
+</div>
+
+<div class="status-bar">
+  <div class="status-dot" id="status-dot"></div>
+  <span id="status-text">Nhắc nhở đang hoạt động</span>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>
